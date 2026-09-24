@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Basecom\FixturePlugin;
 
 use Shopware\Core\Framework\DependencyInjection\DependencyInjectionException;
-use Shopware\Core\Framework\Test\TestCaseBase\IntegrationTestBehaviour;
 
 trait FixtureTrait
 {
-    use IntegrationTestBehaviour;
-
     private function runFixtures(FixtureOption $options): void
     {
         $fixtureLoader = $this->getContainer()->get(FixtureLoader::class);
