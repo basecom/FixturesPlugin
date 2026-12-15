@@ -1,0 +1,39 @@
+name: Release
+
+# Creates a Git tag and a GitHub release from Conventional Commits once the
+# Linting workflow succeeded on main (fix → patch, feat → minor, ! / BREAKING CHANGE → major).
+on:
+    workflow_run:
+        workflows: [Linting]
+        types: [completed]
+        branches: [main]
+
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+jobs:
+    release:
+        name: Release version
+        if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write # to create the tag and the GitHub release
+            issues: write # to comment on released issues
+            pull-requests: write # to comment on released pull requests
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha }}
+                  fetch-depth: 0
+
+            - name: Set up Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24.x
+
+            - name: Run semantic-release
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: npx --yes -p semantic-release@25 -p conventional-changelog-conventionalcommits@9 semantic-release

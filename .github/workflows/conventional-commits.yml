@@ -1,0 +1,38 @@
+name: Conventional Commits
+
+# Validates the pull request title, which becomes the commit message when squash merging.
+on:
+    pull_request:
+        types: [opened, edited, synchronize]
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    commit-me:
+        name: Validate pull request title
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: read
+        env:
+            FORCE_COLOR: 3
+        steps:
+            - uses: dev-build-deploy/commit-me@v2
+              with:
+                  token: ${{ secrets.GITHUB_TOKEN }}
+                  update-labels: false
+                  include-commits: false
+                  types: |
+                      build
+                      chore
+                      ci
+                      docs
+                      feat
+                      fix
+                      perf
+                      refactor
+                      revert
+                      style
+                      test
